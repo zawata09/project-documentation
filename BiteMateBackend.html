@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="BiteMate API - Technical Documentation (.NET 8, Clean Architecture, SQL Server, EF Core, Stripe, Azure Blob Storage, AI service)" />
+  <title>BiteMate API – Technical Documentation</title>
+  <style>
+    :root{
+      --bg: #0b0d12;
+      --panel: #101522;
+      --panel2: #0f1420;
+      --text: #e9eefc;
+      --muted: #a9b3d4;
+      --line: rgba(255,255,255,.10);
+      --brand: #7c5cff;
+      --brand2:#20c997;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      --contentW: 980px;
+      --tocW: 320px;
+      --headerH: 64px;
+    }
+    [data-theme="light"]{
+      --bg: #f7f8fc;
+      --panel: #ffffff;
+      --panel2: #ffffff;
+      --text: #0e1220;
+      --muted: #4d5878;
+      --line: rgba(10,18,35,.12);
+      --brand: #5b46ff;
+      --brand2:#0ea5e9;
+      --shadow: 0 12px 30px rgba(15,23,42,.10);
+    }
+
+    *{ box-sizing:border-box; }
+    html, body{ height:100%; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(124,92,255,.25), transparent 55%),
+        radial-gradient(900px 600px at 85% 0%, rgba(32,201,151,.18), transparent 50%),
+        radial-gradient(1100px 700px at 70% 90%, rgba(14,165,233,.16), transparent 55%),
+        var(--bg);
+      line-height: 1.55;
+    }
+
+    a{ color: inherit; text-decoration: none; }
+    a:hover{ color: var(--brand); }
+
+    .app{
+      display:grid;
+      grid-template-columns: var(--tocW) 1fr;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header{
+      position: sticky;
+      top:0;
+      z-index: 40;
+      height: var(--headerH);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; min-width: 260px;
+    }
+    .logo{
+      width: 34px; height:34px; border-radius: 10px;
+      background:
+        radial-gradient(14px 14px at 35% 35%, rgba(255,255,255,.65), transparent 60%),
+        linear-gradient(135deg, var(--brand), var(--brand2));
+      box-shadow: 0 10px 22px rgba(124,92,255,.25);
+    }
+    .brand h1{
+      font-size: 14px;
+      margin:0;
+      letter-spacing:.2px;
+      line-height: 1.2;
+    }
+    .brand h1 span{ display:block; font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    .top-actions{ display:flex; align-items:center; gap:10px; }
+    .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel2) 92%, transparent);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor:pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,.08);
+      font-weight: 650;
+      font-size: 12px;
+    }
+    .btn:hover{ border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+    .btn:active{ transform: translateY(1px); }
+    .btn svg{ width:16px; height:16px; opacity:.9; }
+
+    .mobile-menu-btn{ display:none; }
+
+    /* Sidebar */
+    aside{
+      position: sticky;
+      top:0;
+      height:100vh;
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+    .toc{
+      height: 100%;
+      display:flex;
+      flex-direction: column;
+    }
+    .toc-head{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .search{
+      display:flex; align-items:center; gap:10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: color-mix(in srgb, var(--panel2) 94%, transparent);
+    }
+    .search svg{ width:18px; height:18px; opacity:.75; }
+    .search input{
+      width:100%;
+      border:0; outline:0;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .search input::placeholder{ color: color-mix(in srgb, var(--muted) 85%, transparent); }
+
+    nav{
+      overflow:auto;
+      padding: 12px 8px 16px;
+    }
+    .nav-group{ margin-bottom: 10px; }
+    .nav-title{
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted);
+      padding: 10px 10px 6px;
+    }
+    .nav a{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 10px;
+      margin: 2px 6px;
+      border-radius: 12px;
+      color: color-mix(in srgb, var(--text) 92%, var(--muted));
+      border: 1px solid transparent;
+    }
+    .nav a:hover{
+      background: color-mix(in srgb, var(--brand) 12%, transparent);
+      border-color: color-mix(in srgb, var(--brand) 28%, var(--line));
+      color: var(--text);
+    }
+    .nav a.active{
+      background: color-mix(in srgb, var(--brand) 16%, transparent);
+      border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+    }
+    .chip{
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--panel2) 94%, transparent);
+    }
+
+    /* Main */
+    main{
+      min-width: 0;
+    }
+    .wrap{
+      max-width: var(--contentW);
+      margin: 0 auto;
+      padding: 18px 18px 80px;
+    }
+
+    .hero{
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--brand) 20%, transparent),
+          color-mix(in srgb, var(--brand2) 12%, transparent)
+        ),
+        color-mix(in srgb, var(--panel) 92%, transparent);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .hero h2{
+      margin: 2px 0 6px;
+      font-size: 22px;
+      letter-spacing: .2px;
+    }
+    .hero p{ margin:0; color: color-mix(in srgb, var(--text) 90%, var(--muted)); }
+    .badges{
+      display:flex; flex-wrap:wrap; gap:8px;
+      margin-top: 14px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel2) 92%, transparent);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: color-mix(in srgb, var(--text) 92%, var(--muted));
+    }
+    .badge b{ color: var(--text); }
+
+    section{
+      margin-top: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      box-shadow: 0 10px 26px rgba(0,0,0,.08);
+      overflow: hidden;
+    }
+    .sec-head{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: color-mix(in srgb, var(--panel2) 88%, transparent);
+    }
+    .sec-head h3{
+      margin:0;
+      font-size: 16px;
+      letter-spacing:.2px;
+    }
+    .sec-head p{
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .sec-body{
+      padding: 16px;
+    }
+
+    .grid{
+      display:grid;
+      gap: 12px;
+    }
+    .grid.two{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 920px){
+      .grid.two{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--panel2) 92%, transparent);
+      padding: 14px;
+    }
+    .card h4{ margin:0 0 8px; font-size: 13px; letter-spacing:.2px; }
+    .card p{ margin:0; color: var(--muted); font-size: 13px; }
+    ul{ margin: 10px 0 0 18px; color: color-mix(in srgb, var(--text) 92%, var(--muted)); }
+    li{ margin: 6px 0; }
+
+    /* Tables */
+    .table-wrap{ overflow:auto; border: 1px solid var(--line); border-radius: 14px; }
+    table{
+      width:100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      background: color-mix(in srgb, var(--panel2) 92%, transparent);
+    }
+    th, td{
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 13px;
+    }
+    th{
+      text-align: left;
+      color: color-mix(in srgb, var(--text) 92%, var(--muted));
+      font-weight: 750;
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      position: sticky;
+      top:0;
+    }
+    tr:last-child td{ border-bottom: 0; }
+    code.inline{
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+    }
+
+    /* Code blocks + copy */
+    pre{
+      margin: 12px 0 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #070a10;
+      overflow:auto;
+      position: relative;
+    }
+    [data-theme="light"] pre{ background: #0b1020; }
+    pre code{
+      display:block;
+      padding: 14px 14px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: #dce6ff;
+      white-space: pre;
+    }
+    .copy-btn{
+      position:absolute;
+      top: 10px;
+      right: 10px;
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      padding: 7px 10px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-size: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .copy-btn:hover{ border-color: rgba(124,92,255,.55); }
+    .copy-btn svg{ width:15px; height:15px; opacity:.9; }
+
+    /* Callouts */
+    .callout{
+      display:flex;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--brand) 10%, var(--panel2));
+      margin-top: 12px;
+    }
+    .callout .dot{
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--brand);
+      margin-top: 6px;
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 18%, transparent);
+    }
+    .callout b{ display:block; margin-bottom: 4px; }
+    .callout p{ margin:0; color: color-mix(in srgb, var(--text) 90%, var(--muted)); font-size: 13px; }
+
+    /* Footer */
+    footer{
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    /* Mobile */
+    @media (max-width: 980px){
+      .app{ grid-template-columns: 1fr; }
+      aside{
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(92vw, 360px);
+        transform: translateX(100%);
+        transition: transform .2s ease;
+        z-index: 60;
+        box-shadow: -18px 0 40px rgba(0,0,0,.28);
+      }
+      aside.open{ transform: translateX(0); }
+      .mobile-menu-btn{ display:inline-flex; }
+      header .brand{ min-width: 0; }
+      .scrim{
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.35);
+        backdrop-filter: blur(2px);
+        z-index: 55;
+        display:none;
+      }
+      .scrim.show{ display:block; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <aside id="sidebar" aria-label="Table of contents">
+      <div class="toc">
+        <div class="toc-head">
+          <div class="search" role="search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input id="tocSearch" type="search" placeholder="Search sections…" autocomplete="off" />
+          </div>
+        </div>
+
+        <nav class="nav" id="tocNav">
+          <div class="nav-group">
+            <div class="nav-title">BiteMate Docs</div>
+            <a href="#overview" data-id="overview"><span>Overview</span><span class="chip">Intro</span></a>
+            <a href="#architecture" data-id="architecture"><span>Architecture</span><span class="chip">Clean</span></a>
+            <a href="#project-structure" data-id="project-structure"><span>Project Structure</span><span class="chip">Folders</span></a>
+            <a href="#layer-details" data-id="layer-details"><span>Layer Details</span><span class="chip">Layers</span></a>
+            <a href="#database-design" data-id="database-design"><span>Database Design</span><span class="chip">ERD</span></a>
+            <a href="#api-endpoints" data-id="api-endpoints"><span>API Endpoints</span><span class="chip">Routes</span></a>
+            <a href="#dependency-injection" data-id="dependency-injection"><span>Dependency Injection</span><span class="chip">DI</span></a>
+            <a href="#configuration" data-id="configuration"><span>Configuration</span><span class="chip">Settings</span></a>
+            <a href="#security" data-id="security"><span>Security</span><span class="chip">Auth</span></a>
+            <a href="#external-integrations" data-id="external-integrations"><span>External Integrations</span><span class="chip">3rd-party</span></a>
+            <a href="#error-handling" data-id="error-handling"><span>Error Handling</span><span class="chip">Middleware</span></a>
+            <a href="#testing" data-id="testing"><span>Testing</span><span class="chip">QA</span></a>
+            <a href="#deployment" data-id="deployment"><span>Deployment</span><span class="chip">Ops</span></a>
+            <a href="#future-improvements" data-id="future-improvements"><span>Future Improvements</span><span class="chip">Roadmap</span></a>
+            <a href="#architecture-diagrams" data-id="architecture-diagrams"><span>Architecture Diagrams</span><span class="chip">ASCII</span></a>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <h1>
+            BiteMate API Documentation
+            <span>.NET 8 • Clean Architecture • SQL Server</span>
+          </h1>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn mobile-menu-btn" id="menuBtn" type="button" aria-label="Open table of contents">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            TOC
+          </button>
+
+          <button class="btn" id="themeBtn" type="button" aria-label="Toggle theme">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 12.4A8.5 8.5 0 1111.6 3a6.5 6.5 0 009.4 9.4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Theme
+          </button>
+
+          <a class="btn" href="#api-endpoints" title="Jump to endpoints">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Endpoints
+          </a>
+        </div>
+      </header>
+
+      <div class="wrap">
+        <div class="hero">
+          <h2>BiteMate API – Technical Documentation</h2>
+          <p>
+            Backend for a restaurant management and loyalty platform featuring AI-powered deal recommendations,
+            payments, and cloud storage integrations.
+          </p>
+          <div class="badges">
+            <div class="badge"><b>Framework</b> .NET 8</div>
+            <div class="badge"><b>Language</b> C# 12</div>
+            <div class="badge"><b>Database</b> SQL Server + EF Core</div>
+            <div class="badge"><b>Payments</b> Stripe</div>
+            <div class="badge"><b>Storage</b> Azure Blob Storage</div>
+            <div class="badge"><b>AI</b> Python Microservice</div>
+            <div class="badge"><b>Docs</b> Swagger/OpenAPI</div>
+          </div>
+        </div>
+
+        <!-- Overview -->
+        <section id="overview" data-title="Overview">
+          <div class="sec-head">
+            <div>
+              <h3>Overview</h3>
+              <p>What BiteMate is and what it provides.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>What is BiteMate?</h4>
+                <p>
+                  A restaurant management and customer loyalty backend built with <b>.NET 8</b> and <b>C# 12</b>.
+                  It supports menu management, orders, loyalty programs, and AI-powered deal recommendations.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Key Capabilities</h4>
+                <ul>
+                  <li>🍽️ Restaurant onboarding, menu & operations</li>
+                  <li>👥 Customer profiles, auth, preferences, history</li>
+                  <li>🎁 Loyalty settings & rewards</li>
+                  <li>🤖 AI-driven deals + performance prediction</li>
+                  <li>💳 Stripe payment processing</li>
+                  <li>📧 OTP via email (Azure Communication Services)</li>
+                  <li>📦 Azure Blob Storage for images</li>
+                  <li>📊 Deal analytics + restaurant analytics</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="callout">
+              <div class="dot" aria-hidden="true"></div>
+              <div>
+                <b>Tip</b>
+                <p>
+                  Keep this file as a single static page in Git (e.g., <span class="inline code">/docs/index.html</span>)
+                  to enable GitHub Pages quickly.
+                </p>
+              </div>
+            </div>
+
+            <h4 style="margin:16px 0 10px;">Technology Stack</h4>
+            <div class="table-wrap" role="region" aria-label="Technology Stack table">
+              <table>
+                <thead>
+                  <tr><th>Component</th><th>Technology</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Framework</td><td>.NET 8</td></tr>
+                  <tr><td>Language</td><td>C# 12</td></tr>
+                  <tr><td>Database</td><td>SQL Server</td></tr>
+                  <tr><td>ORM</td><td>Entity Framework Core</td></tr>
+                  <tr><td>Cache</td><td>Redis (optional)</td></tr>
+                  <tr><td>Cloud Storage</td><td>Azure Blob Storage</td></tr>
+                  <tr><td>Payment Gateway</td><td>Stripe</td></tr>
+                  <tr><td>AI Service</td><td>Python (External Microservice)</td></tr>
+                  <tr><td>API Documentation</td><td>Swagger/OpenAPI</td></tr>
+                  <tr><td>Object Mapping</td><td>AutoMapper</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Architecture -->
+        <section id="architecture" data-title="Architecture">
+          <div class="sec-head">
+            <div>
+              <h3>Architecture</h3>
+              <p>Clean Architecture (Onion) with clear dependency flow.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>Pattern</h4>
+                <p>
+                  BiteMate follows <b>Clean Architecture</b> principles for separation of concerns,
+                  testability, and maintainability.
+                </p>
+                <ul>
+                  <li>Presentation: API controllers + middleware</li>
+                  <li>Application: business logic (services) + interfaces</li>
+                  <li>Domain: entities and core models</li>
+                  <li>Infrastructure: data access + external integrations</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>Dependency Flow</h4>
+                <p>
+                  Presentation depends on Application/Domain/Infrastructure; Infrastructure depends on Application/Domain;
+                  Application depends on Domain; Domain is core.
+                </p>
+              </div>
+            </div>
+
+            <pre><button class="copy-btn" type="button" data-copy aria-label="Copy architecture pattern">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+              Copy
+            </button><code>
+┌─────────────────────────────────────────────────────────────────┐
+│                        PRESENTATION LAYER                        │
+│                     (BiteMate.Api)                               │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐              │
+│  │ Controllers │  │ Middlewares │  │   Models    │              │
+│  └─────────────┘  └─────────────┘  └─────────────┘              │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                       APPLICATION LAYER                          │
+│                   (BiteMate.Application)                         │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐              │
+│  │  Services   │  │ Interfaces  │  │ Exceptions  │              │
+│  └─────────────┘  └─────────────┘  └─────────────┘              │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                        DOMAIN LAYER                              │
+│                     (BiteMate.Domain)                            │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐              │
+│  │  Entities   │  │Configuration│  │   WebApi    │              │
+│  └─────────────┘  └─────────────┘  └─────────────┘              │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     INFRASTRUCTURE LAYER                         │
+│                  (BiteMate.Infrastructure)                       │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐              │
+│  │Repositories │  │  DbContext  │  │  Services   │              │
+│  └─────────────┘  └─────────────┘  └─────────────┘              │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Project Structure -->
+        <section id="project-structure" data-title="Project Structure">
+          <div class="sec-head">
+            <div>
+              <h3>Project Structure</h3>
+              <p>Solution layout across Presentation, Application, Domain, Infrastructure, and Tests.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <pre><button class="copy-btn" type="button" data-copy aria-label="Copy project structure">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+              Copy
+            </button><code>
+BiteMate.Api
+    ├── References: BiteMate.Application
+    ├── References: BiteMate.Domain
+    └── References: BiteMate.Infrastructure
+
+BiteMate.Infrastructure
+    ├── References: BiteMate.Application
+    └── References: BiteMate.Domain
+
+BiteMate.Application
+    └── References: BiteMate.Domain
+
+BiteMate.Domain
+    └── No external project references (Core)
+
+BiteMate.Tests
+    ├── References: BiteMate.Application
+    └── References: BiteMate.Infrastructure
+</code></pre>
+
+            <div class="grid two" style="margin-top: 12px;">
+              <div class="card">
+                <h4>BiteMate.Api (Presentation)</h4>
+                <p>Controllers, middleware, request/response models, DI wiring, appsettings.</p>
+                <ul>
+                  <li><span class="inline code">Controllers/</span> Auth, AI Deals, Restaurant Dashboard, ABN lookup, etc.</li>
+                  <li><span class="inline code">Middlewares/</span> Global exception handling</li>
+                  <li><span class="inline code">Program.cs</span> app entry point & DI</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>BiteMate.Application (Business Logic)</h4>
+                <p>Service interfaces, implementations, repositories interfaces, exceptions, attributes.</p>
+                <ul>
+                  <li><span class="inline code">Interfaces/</span> Services + Repositories + helpers</li>
+                  <li><span class="inline code">Services/</span> orchestrates business flows</li>
+                  <li><span class="inline code">Exceptions/</span> custom business exception</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>BiteMate.Domain (Core)</h4>
+                <p>Entities, configuration models, API request/response contracts.</p>
+              </div>
+              <div class="card">
+                <h4>BiteMate.Infrastructure (Data & Integrations)</h4>
+                <p>DbContexts, repository implementations, caching, DI modules, Blob storage & ABN lookup.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Layer Details -->
+        <section id="layer-details" data-title="Layer Details">
+          <div class="sec-head">
+            <div>
+              <h3>Layer Details</h3>
+              <p>Responsibilities and typical patterns per layer.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>Presentation Layer</h4>
+                <ul>
+                  <li>HTTP request/response handling</li>
+                  <li>Input validation & routing</li>
+                  <li>CORS configuration</li>
+                  <li>Swagger documentation</li>
+                  <li>Exception middleware</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>Application Layer</h4>
+                <ul>
+                  <li>Business rules and orchestration</li>
+                  <li>Service + repository interfaces</li>
+                  <li>Cross-cutting concerns (logging, validation)</li>
+                </ul>
+              </div>
+            </div>
+
+            <h4 style="margin:16px 0 10px;">Standard Response Wrapper (Example)</h4>
+            <pre><button class="copy-btn" type="button" data-copy aria-label="Copy WebApiResponse sample">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+              Copy
+            </button><code class="language-csharp">
+public class WebApiResponse&lt;T&gt;
+{
+    public bool IsSuccessful { get; set; }
+    public string Message { get; set; }
+    public T Data { get; set; }
+    public List&lt;string&gt; Errors { get; set; }
+
+    public static WebApiResponse&lt;T&gt; Success(T data, string message = null);
+    public static WebApiResponse&lt;T&gt; Failure(string message, List&lt;string&gt; errors = null);
+}
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Database Design -->
+        <section id="database-design" data-title="Database Design">
+          <div class="sec-head">
+            <div>
+              <h3>Database Design</h3>
+              <p>Key domains and representative tables.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="callout">
+              <div class="dot" aria-hidden="true"></div>
+              <div>
+                <b>Entity Relationship Overview</b>
+                <p>
+                  The schema is organized around Restaurant, Customer, and Deals/Offers domains (see diagrams section below).
+                </p>
+              </div>
+            </div>
+
+            <h4 style="margin:16px 0 10px;">Key Tables</h4>
+            <div class="table-wrap" role="region" aria-label="Key database tables">
+              <table>
+                <thead>
+                  <tr><th>Table Name</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code class="inline">Restaurant</code></td><td>Core restaurant information</td></tr>
+                  <tr><td><code class="inline">RestaurantAddress</code></td><td>Restaurant location details</td></tr>
+                  <tr><td><code class="inline">RestaurantTiming</code></td><td>Operating hours by day</td></tr>
+                  <tr><td><code class="inline">MenuCategory</code></td><td>Menu organization categories</td></tr>
+                  <tr><td><code class="inline">MenuItem</code></td><td>Individual menu items</td></tr>
+                  <tr><td><code class="inline">Customer</code></td><td>Customer profiles</td></tr>
+                  <tr><td><code class="inline">CustomerOrder</code></td><td>Order headers</td></tr>
+                  <tr><td><code class="inline">OffPeakDeal</code></td><td>AI-recommended deals</td></tr>
+                  <tr><td><code class="inline">RestaurantLoyaltySetting</code></td><td>Loyalty program configuration</td></tr>
+                  <tr><td><code class="inline">Transaction</code></td><td>Payment transactions</td></tr>
+                  <tr><td><code class="inline">OtpVerification</code></td><td>Authentication codes</td></tr>
+                  <tr><td><code class="inline">NewsletterSubscriber</code></td><td>Marketing subscriptions</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- API Endpoints -->
+        <section id="api-endpoints" data-title="API Endpoints">
+          <div class="sec-head">
+            <div>
+              <h3>API Endpoints</h3>
+              <p>Core routes grouped by module.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>Authentication <span class="inline code">/api/auth</span></h4>
+                <div class="table-wrap" role="region" aria-label="Authentication endpoints">
+                  <table>
+                    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+                    <tbody>
+                      <tr><td>POST</td><td><code class="inline">/send-otp</code></td><td>Send OTP to customer email</td></tr>
+                      <tr><td>GET</td><td><code class="inline">/resend-otp</code></td><td>Resend OTP for customer</td></tr>
+                      <tr><td>POST</td><td><code class="inline">/restaurant/send-otp</code></td><td>Send OTP to restaurant email</td></tr>
+                      <tr><td>GET</td><td><code class="inline">/restaurant/resend-otp</code></td><td>Resend OTP for restaurant</td></tr>
+                      <tr><td>POST</td><td><code class="inline">/verify/otp-code</code></td><td>Verify OTP code</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h4>Restaurant Dashboard <span class="inline code">/api/restaurant-dashboard</span></h4>
+                <div class="table-wrap" role="region" aria-label="Restaurant dashboard endpoints">
+                  <table>
+                    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+                    <tbody>
+                      <tr><td>POST</td><td><code class="inline">/create-restaurant-loyalty-setting</code></td><td>Create loyalty program settings</td></tr>
+                      <tr><td>GET</td><td><code class="inline">/get-restaurant-menu</code></td><td>Get restaurant menu items</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card" style="grid-column: 1 / -1;">
+                <h4>AI Deals <span class="inline code">/api/deals</span></h4>
+                <div class="table-wrap" role="region" aria-label="AI deals endpoints">
+                  <table>
+                    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+                    <tbody>
+                      <tr><td>POST</td><td><code class="inline">/analyze-timing/{restaurantId}</code></td><td>AI analysis for optimal deal timing</td></tr>
+                      <tr><td>POST</td><td><code class="inline">/predict-performance/{restaurantId}</code></td><td>Predict deal performance</td></tr>
+                      <tr><td>GET</td><td><code class="inline">/personal</code></td><td>Get personalized deals for customer</td></tr>
+                      <tr><td>GET</td><td><code class="inline">/recommendations/{customerId}</code></td><td>Get AI recommendations</td></tr>
+                      <tr><td>POST</td><td><code class="inline">/create-from-recommendation</code></td><td>Create deal from AI recommendation</td></tr>
+                      <tr><td>GET</td><td><code class="inline">/active/{restaurantId}</code></td><td>Get active deals</td></tr>
+                      <tr><td>GET</td><td><code class="inline">/analytics/{restaurantId}</code></td><td>Get deal analytics</td></tr>
+                      <tr><td>GET</td><td><code class="inline">/{dealId}/performance</code></td><td>Get specific deal performance</td></tr>
+                      <tr><td>POST</td><td><code class="inline">/{dealId}/claim</code></td><td>Claim a deal</td></tr>
+                      <tr><td>PUT</td><td><code class="inline">/{dealId}/status</code></td><td>Update deal status</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h4>Newsletter <span class="inline code">/api/newsletter</span></h4>
+                <div class="table-wrap" role="region" aria-label="Newsletter endpoints">
+                  <table>
+                    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+                    <tbody>
+                      <tr><td>POST</td><td><code class="inline">/subscribe</code></td><td>Subscribe to newsletter</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h4>ABN Lookup <span class="inline code">/api/abn-lookup</span></h4>
+                <div class="table-wrap" role="region" aria-label="ABN lookup endpoints">
+                  <table>
+                    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+                    <tbody>
+                      <tr><td>GET</td><td><code class="inline">/{abn}</code></td><td>Lookup Australian Business Number</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout">
+              <div class="dot" aria-hidden="true"></div>
+              <div>
+                <b>Swagger</b>
+                <p>
+                  If you host this page alongside your API, link it from Swagger UI for quick onboarding (e.g., “Docs”).
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dependency Injection -->
+        <section id="dependency-injection" data-title="Dependency Injection">
+          <div class="sec-head">
+            <div>
+              <h3>Dependency Injection</h3>
+              <p>Modular DI pattern using <span class="inline code">IDependencyModule</span>.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>Module Interface</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy IDependencyModule">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-csharp">
+public interface IDependencyModule
+{
+    void Register(IServiceCollection services, IConfiguration configuration);
+}
+</code></pre>
+              </div>
+              <div class="card">
+                <h4>Module Registration (Program.cs)</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy module registration">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-csharp">
+var modules = new IDependencyModule[]
+{
+    new UserModule(),
+    new ServiceModule(),
+    new AIDealsModule(),
+    new RegisterRestaurantModule(),
+    new NewsletterModule(),
+    new RestaurantDashboardModule(),
+};
+
+foreach (var module in modules)
+    module.Register(builder.Services, builder.Configuration);
+</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Configuration -->
+        <section id="configuration" data-title="Configuration">
+          <div class="sec-head">
+            <div>
+              <h3>Configuration</h3>
+              <p>appsettings structure and typed configuration classes.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>appsettings.json (Example)</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy appsettings example">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-json">
+{
+  "ConnectionStrings": {
+    "SqlServer": "Server=...;Database=BiteMate;..."
+  },
+  "EmailSettings": {
+    "EmailClientConnectionString": "...",
+    "SenderEmailAddress": "noreply@bitemateapp.com",
+    "IsSendEmail": true
+  },
+  "OrganizationSettings": {
+    "OrganizationName": "BiteMate"
+  },
+  "AzureBlobStorage": {
+    "BlobServiceUrl": "https://...",
+    "ContainerName": "...",
+    "SasToken": "..."
+  }
+}
+</code></pre>
+              </div>
+              <div class="card">
+                <h4>Typed Options (Example)</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy options classes">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-csharp">
+public class AppConfigSettings
+{
+    public string EmailClientConnectionString { get; set; }
+    public string SenderEmailAddress { get; set; }
+    public string RecipientEmailAddress { get; set; }
+    public bool IsSendEmail { get; set; }
+    public string OrganizationName { get; set; }
+    public string SqlServer { get; set; }
+}
+
+public class AzureBlobOptions
+{
+    public string BlobServiceUrl { get; set; }
+    public string ContainerName { get; set; }
+    public string SasToken { get; set; }
+}
+</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Security -->
+        <section id="security" data-title="Security">
+          <div class="sec-head">
+            <div>
+              <h3>Security</h3>
+              <p>CORS configuration and OTP-based auth (JWT noted as future improvement).</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>CORS (Example)</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy CORS config">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-csharp">
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.WithOrigins(
+            "http://localhost:3000",
+            "https://bitemateapp.com",
+            "https://www.bitemateapp.com"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials();
+    });
+});
+</code></pre>
+              </div>
+              <div class="card">
+                <h4>Authentication</h4>
+                <ul>
+                  <li>OTP-based email verification</li>
+                  <li>Session management (JWT planned as an enhancement)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- External Integrations -->
+        <section id="external-integrations" data-title="External Integrations">
+          <div class="sec-head">
+            <div>
+              <h3>External Integrations</h3>
+              <p>Blob storage, Python AI microservice, Stripe, ABN lookup, email service.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>Azure Blob Storage</h4>
+                <p>Used for image uploads (restaurant covers, menu item images).</p>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy blob service signature">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-csharp">
+public class AzureBlobStorageService : IBlobStorageService
+{
+    public async Task&lt;string&gt; UploadAsync(
+        Stream stream,
+        string blobName,
+        string contentType,
+        string? subdirectory = null);
+
+    public async Task&lt;string&gt; UploadBase64Async(
+        string base64Data,
+        string? subdirectory = null);
+}
+</code></pre>
+              </div>
+              <div class="card">
+                <h4>Python AI Service</h4>
+                <p>External microservice for deal recommendations and predictions.</p>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy AI endpoints">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code>
+POST /ai/deals/analyze-timing
+POST /ai/deals/predict-performance
+POST /ai/deals/personalized-recommendations
+</code></pre>
+              </div>
+              <div class="card">
+                <h4>Stripe</h4>
+                <p>Payment processing for customer orders.</p>
+              </div>
+              <div class="card">
+                <h4>ABN Lookup + Email Service</h4>
+                <p>ABN validation for restaurant verification; OTP delivery via Azure Communication Services.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Error Handling -->
+        <section id="error-handling" data-title="Error Handling">
+          <div class="sec-head">
+            <div>
+              <h3>Error Handling</h3>
+              <p>Global exception middleware and custom business exception.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>Exception Middleware (Example)</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy exception middleware">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-csharp">
+public class ExceptionHandlingMiddleware
+{
+    public async Task Invoke(HttpContext context)
+    {
+        try
+        {
+            await _next(context);
+        }
+        catch (BiteMateException fex)
+        {
+            context.Response.StatusCode = 400;
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new ApiError
+            {
+                Code = fex.ErrorCode ?? "ERR-BUSINESS",
+                Message = fex.Message
+            }));
+        }
+        catch (Exception ex)
+        {
+            context.Response.StatusCode = 500;
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new ApiError
+            {
+                Code = "ERR-500",
+                Message = "An unexpected error occurred.",
+                Detail = _env.IsDevelopment() ? ex.Message : null
+            }));
+        }
+    }
+}
+</code></pre>
+              </div>
+              <div class="card">
+                <h4>Custom Business Exception</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy BiteMateException">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-csharp">
+public class BiteMateException : Exception
+{
+    public string? ErrorCode { get; }
+
+    public BiteMateException(string code, string message) : base(message)
+    {
+        ErrorCode = code;
+    }
+}
+</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Testing -->
+        <section id="testing" data-title="Testing">
+          <div class="sec-head">
+            <div>
+              <h3>Testing</h3>
+              <p>Current coverage and suggested testing pyramid.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>Current Test Coverage</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy test coverage">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code>
+BiteMate.Tests/
+└── UserProfileServiceTests.cs
+</code></pre>
+              </div>
+              <div class="card">
+                <h4>Recommended Strategy</h4>
+                <ul>
+                  <li>Unit tests for services, repositories, helpers</li>
+                  <li>Integration tests for API + database</li>
+                  <li>E2E tests for critical user flows</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Deployment -->
+        <section id="deployment" data-title="Deployment">
+          <div class="sec-head">
+            <div>
+              <h3>Deployment</h3>
+              <p>Prerequisites and build commands.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>Prerequisites</h4>
+                <ul>
+                  <li>.NET 8 Runtime</li>
+                  <li>SQL Server 2019+</li>
+                  <li>Azure Blob Storage account</li>
+                  <li>Python 3.x (for AI service)</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>Build Commands</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy build commands">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code class="language-powershell">
+dotnet restore
+dotnet build
+dotnet test
+dotnet publish -c Release -o ./publish
+</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Future Improvements -->
+        <section id="future-improvements" data-title="Future Improvements">
+          <div class="sec-head">
+            <div>
+              <h3>Future Improvements</h3>
+              <p>Roadmap items grouped by priority.</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>High Priority</h4>
+                <ul>
+                  <li>🔐 JWT authentication</li>
+                  <li>📊 Structured logging with correlation IDs</li>
+                  <li>🧪 Increase unit test coverage (target 80%+)</li>
+                  <li>📝 API versioning (v1/v2)</li>
+                  <li>🔄 Consider CQRS for complex operations</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>Medium / Low Priority</h4>
+                <ul>
+                  <li>📦 Enable Redis caching</li>
+                  <li>🔔 Push notifications</li>
+                  <li>📈 Health checks</li>
+                  <li>🌍 Localization</li>
+                  <li>🐳 Docker support</li>
+                  <li>⚡ GraphQL endpoint (optional)</li>
+                  <li>📨 Message queue for async processing</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Architecture Diagrams -->
+        <section id="architecture-diagrams" data-title="Architecture Diagrams">
+          <div class="sec-head">
+            <div>
+              <h3>Architecture Diagrams</h3>
+              <p>System context + request flow (ASCII diagrams).</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="grid two">
+              <div class="card">
+                <h4>System Context</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy system context diagram">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code>
+Mobile App / Website / Restaurant Dashboard
+                │
+                ▼
+          BiteMate API (.NET 8)
+      ┌─────────┼─────────┬─────────┐
+      ▼         ▼         ▼         ▼
+SQL Server  Azure Blob   Python AI  External Services
+Database    Storage      Service    (Stripe, Email, ABN)
+</code></pre>
+              </div>
+              <div class="card">
+                <h4>Request Flow</h4>
+                <pre><button class="copy-btn" type="button" data-copy aria-label="Copy request flow diagram">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 9h10v12H9z" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" stroke-width="2"/></svg>
+                  Copy
+                </button><code>
+Client Request
+     │
+     ▼
+Middleware  (CORS, Exception Handling)
+     │
+     ▼
+Controller  (Validation, Routing)
+     │
+     ▼
+Service     (Business logic)
+     │
+     ▼
+Repository  (Data access)
+     │
+     ▼
+DbContext   (EF Core)
+     │
+     ▼
+SQL Server
+</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          <div>Documentation Version: 1.0 • Last Updated: 2024 • Author: BiteMate Development Team</div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme
+    (function initTheme(){
+      const key = "bitemate-docs-theme";
+      const saved = localStorage.getItem(key);
+      const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      const theme = saved || (prefersLight ? "light" : "dark");
+      document.documentElement.dataset.theme = theme;
+      updateThemeIcon(theme);
+
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem(key, next);
+        updateThemeIcon(next);
+      });
+
+      function updateThemeIcon(theme){
+        const icon = document.getElementById("themeIcon");
+        // Swap the icon path to be a sun when in dark mode, moon when in light mode (simple).
+        icon.innerHTML = theme === "light"
+          ? '<path d="M21 12.4A8.5 8.5 0 1111.6 3a6.5 6.5 0 009.4 9.4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+          : '<path d="M12 18a6 6 0 100-12 6 6 0 000 12z" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+      }
+    })();
+
+    // Mobile sidebar
+    (function initMobileSidebar(){
+      const sidebar = document.getElementById("sidebar");
+      const scrim = document.getElementById("scrim");
+      const menuBtn = document.getElementById("menuBtn");
+
+      function open(){
+        sidebar.classList.add("open");
+        scrim.classList.add("show");
+        menuBtn.setAttribute("aria-expanded","true");
+      }
+      function close(){
+        sidebar.classList.remove("open");
+        scrim.classList.remove("show");
+        menuBtn.setAttribute("aria-expanded","false");
+      }
+
+      menuBtn?.addEventListener("click", () => {
+        sidebar.classList.contains("open") ? close() : open();
+      });
+      scrim.addEventListener("click", close);
+      window.addEventListener("keydown", (e) => { if(e.key === "Escape") close(); });
+
+      // Close sidebar when clicking a TOC link on mobile
+      document.getElementById("tocNav").addEventListener("click", (e) => {
+        const a = e.target.closest("a[href^='#']");
+        if(!a) return;
+        if (window.matchMedia("(max-width: 980px)").matches) close();
+      });
+    })();
+
+    // TOC search filter
+    (function initTocSearch(){
+      const input = document.getElementById("tocSearch");
+      const links = [...document.querySelectorAll("#tocNav a[data-id]")];
+
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        links.forEach(a => {
+          const text = a.textContent.toLowerCase();
+          a.style.display = text.includes(q) ? "" : "none";
+        });
+      });
+    })();
+
+    // Active section tracking
+    (function initActiveSection(){
+      const links = new Map(
+        [...document.querySelectorAll("#tocNav a[data-id]")].map(a => [a.dataset.id, a])
+      );
+      const sections = [...document.querySelectorAll("section[id]")];
+
+      const io = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+        if(!visible) return;
+        const id = visible.target.id;
+
+        for (const a of links.values()) a.classList.remove("active");
+        links.get(id)?.classList.add("active");
+      }, { rootMargin: "-35% 0px -55% 0px", threshold: [0.05, 0.2, 0.5] });
+
+      sections.forEach(s => io.observe(s));
+    })();
+
+    // Copy code buttons
+    (function initCopyButtons(){
+      const buttons = document.querySelectorAll("[data-copy]");
+      buttons.forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const pre = btn.closest("pre");
+          const code = pre?.querySelector("code")?.innerText ?? "";
+          try{
+            await navigator.clipboard.writeText(code);
+            const old = btn.innerHTML;
+            btn.innerHTML = "✓ Copied";
+            setTimeout(() => btn.innerHTML = old, 1200);
+          }catch{
+            // fallback
+            const ta = document.createElement("textarea");
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            const old = btn.innerHTML;
+            btn.innerHTML = "✓ Copied";
+            setTimeout(() => btn.innerHTML = old, 1200);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
